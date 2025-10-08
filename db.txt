@@ -1,0 +1,77 @@
+CREATE DATABASE qflas;
+
+-- Database: qflas
+
+-- DROP DATABASE IF EXISTS qflas;
+
+CREATE DATABASE qflas
+    WITH
+    OWNER = postgres
+    ENCODING = 'UTF8'
+    LC_COLLATE = 'English_United States.1252'
+    LC_CTYPE = 'English_United States.1252'
+    LOCALE_PROVIDER = 'libc'
+    TABLESPACE = pg_default
+    CONNECTION LIMIT = -1
+    IS_TEMPLATE = False;
+
+GENERATED AS IDENTITY
+
+#Q user table
+
+CREATE TABLE qusers (
+    id              INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    qname           TEXT NOT NULL UNIQUE,
+    qpassword_hash  TEXT NOT NULL,
+    qnickname       VARCHAR(60) NOT NULL UNIQUE,
+    qavatar         BYTEA NOT NULL,
+    pk              BYTEA NOT NULL,
+    sk              BYTEA,
+    qsignup         INTEGER NOT NULL
+);
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE qchatrooms (
+    qchatroom_sn           INTEGER GENERATED ALWAYS AS IDENTITY,
+    qchatroomuuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    qmanager_id INTEGER REFERENCES qusers(id) ON DELETE CASCADE,
+    qmanagernickname      VARCHAR(60) NOT NULL,
+    qchatroomname           TEXT NOT NULL UNIQUE,
+    qusers INTEGER DEFAULT 0,
+    creation_day         INTEGER NOT NULL
+);
+
+CREATE TABLE qreception (
+    quser INTEGER REFERENCES qusers(id) ON DELETE CASCADE UNIQUE,
+    qchatroomuuid UUID REFERENCES qchatrooms(qchatroomuuid) ON DELETE CASCADE,
+    qchekin         INTEGER NOT NULL,
+    pk              BYTEA NOT NULL UNIQUE,
+    sk              BYTEA NOT NULL UNIQUE
+);
+
+CREATE TABLE qmessages (
+    qmessageuuid  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    quser INTEGER REFERENCES qusers(id) ON DELETE CASCADE,
+	quser_nickname VARCHAR(60) NOT NULL,
+    qchatroomuuid UUID REFERENCES qchatrooms(qchatroomuuid) ON DELETE CASCADE,
+    qmessage        VARCHAR(60) NOT NULL,
+    was_send        INTEGER NOT NULL,
+    report          BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+
+-- 1. Create a function that notifies on insert
+CREATE OR REPLACE FUNCTION notify_new_qmessage()
+RETURNS trigger AS $$
+BEGIN
+    PERFORM pg_notify('new_qmessage', row_to_json(NEW)::text);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. Create a trigger on qmessages
+CREATE TRIGGER qmessages_insert_trigger
+AFTER INSERT ON qmessages
+FOR EACH ROW
+EXECUTE FUNCTION notify_new_qmessage();

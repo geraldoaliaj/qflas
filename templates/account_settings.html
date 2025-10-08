@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Chatrooms</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+            background-color: #d2e9ef;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 70px;
+        }
+
+.header {
+    height: 20%;
+    background-color: #ffffff;
+    color: #d63031;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 8px;
+}
+
+.header .site-info {
+    display: flex;
+    align-items: center;
+}
+
+.header .site-info img {
+    height: 60px;
+    margin-right: 15px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.header .user-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.header .user-info {
+    display: flex;
+    align-items: center;
+}
+
+.header .user-info img {
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    margin-left: 10px;
+    border: 2px solid #090b94;
+}
+
+
+.manage-button {
+    background: linear-gradient(135deg, #090b94, #6c5ce7);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.manage-button:hover {
+    background: linear-gradient(135deg, #6c5ce7, #a30000);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.section-box {
+    background-color: #ffffff;
+    padding: 18px;
+    margin: 16px 0;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb; /* softer than box-shadow */
+}
+
+.section-box h3 {
+    margin-top: 0;
+    color: #111827; /* darker neutral instead of strong blue */
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column; /* label on top */
+    margin-bottom: 18px; /* slightly tighter spacing */
+}
+
+.form-field {
+    display: flex;
+    align-items: center; /* vertically centers input & button */
+    gap: 10px; /* space between input and button */
+}
+
+.form-field input {
+    flex: 1; /* actually makes input stretch */
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-field input:focus {
+    border-color: #090b94;
+    box-shadow: 0 0 0 2px rgba(9, 11, 148, 0.1);
+    outline: none;
+}
+
+.form-row label {
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+
+.footer {
+    background-color: #ffffff;
+    padding: 14px 25px;
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    border-top: 1px solid #e0e0e0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    line-height: 0px;
+    height: 4%;
+}
+
+.footer strong {
+    color: #6c5ce7;
+}
+       
+.message {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: #ffffff;
+    font-weight: 500;
+    color: #374151; /* softer neutral gray instead of red */
+    font-size: 0.9rem; /* smaller and cleaner */
+}
+
+
+    </style>
+    <script>
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) {
+                return parts.pop().split(';').shift();
+            }
+            return null;
+        }
+
+        function confirmDeletion() {
+            return confirm(
+                "Are you sure you want to download the private key and delete " +
+                "it from Qflas? Every time you use a new machine or browser, " +
+                "you must upload the key again."
+            );
+        }
+
+        function confirmAccountDeletion() {
+            return confirm(
+                "Are you sure you want to delete your Qflas account" 
+            );
+        }
+
+        window.onload = function () {
+            const accessToken = getCookie('access_token');
+            if (!accessToken) {
+                window.location.href = '/';
+            }
+        }
+
+    </script>
+</head>
+<body>
+    <div class="header">
+        <div class="site-info">
+           <img src="data:image/webp;base64,UklGRrYFAABXRUJQVlA4IKoFAAAQGgCdASoyADIAPmEmjkWkIiEY92xABgS2AFnZfZ/6S9WX7tvmcq/QB7z7WH+j/m/uA/Ku8A8wH7G/tj7TPqA9AD+mf4r0gPYR/ZX2FvLG/dX4Of7d/ov2w9oP/6Xj79V8LetBH9sIfZX9pwn7X3+R3k7JvEhpAscXoK513pT/xe4T+snWN9I0gfA10sBmJ7v4lGiKnXI+3MXf4GZ3idqgBjWhzdgXzE102k5aG/6HHFA65pnpeKBVpg9WckQbtUEZ66FntUNOU8tFrB39p+MhK/wRPVb+mgJgAP7+lDPKdE16TlTnzdD0mt/67WNA6qP8aQh7Si/NnrGqWUhu8j65uSY/coHVo8g/GVdoy/TpJ1vEnYeqGelyyhHPttJ+H+PX1nKA/ktc/IeBfft8l88vrjPICE/5X6sdJeBgWonVJMwTuTUWOQrOHYXCjaLszoRGEDvhj8hu480lNoX+7ej6ZErMpdLq6hoqdc8yfAM89xM+87PBnUhmWrWCg7adHuS9En5kdj52iT3mM/PoTzLgsi02LdyIqXG+sUqt3WQmBecMVeNkg1KYdwIxCSL3B0txm8aRp1SRAUYiwmn9qFAl2Sbe1dKCmihKpjrbPgpzeR3/FzX/pOjwkN95TNa3N6GGOgBrT1pN8mJ5IQTY1fEuv6lbQUusQ6cBjaZ/YzYAKstkBlARkI5oFe2hriVEbHEIgkOu+qXf27u0zt4peelIlc8/FiXaUhqn9t8PTReMLlfq4PjfyLyFJMjJLN29lyft1Bsj2+GyC0pXBiAWHspkUmTYgDS/clr1OpfnqztStSnqDA38F84j4r+J3chlLd8+giiX4aDbBoI9wsxExuqeKdit14tXqAXL4/jnQKjf3hRcSFmaenrh6aecgLRjfd3hknOxe9kB70yHvQsYV4VbLQCK5szpn4G35EmUbdO4c5KQso+B9SJATLsnMOehXvCCL+Xeyan6lYBhx/YmjnfKpoAe/6mjp1ZcMfK8eCYdf3pfT8vzlfNdW2tw63ZKjnIDRpIPm/DO7SF0e7ZUs+vWrRhXA9s6dpT+fQ1/DplL15uv/0lZpQXilf9XZCcYKgoks7f35I3N3sD/CwpHx+SXn0/EI/4IeSjXsuKuPCYvCb3PuJF8kz+ERyxPnNHmBLpR55hzw7UwQncdxq8liD/T7uWbUadEmakMsZlObS7JIyd/6/iP6DF5cv4NQF+PYBo/svJndYjs+M2Ftv3QrbH9VEkCAvzCTINbuuWXErdHy74Cqnr8Xq09Z7lCPHYugNM4oPZv9tsvOyJoboi2dkoFYW4HwIRrRPeTt+u7t8vu+yOfZ57bcPJQMWbMekINUSJSwAeEL/o2B0xO2fM8OhAW0AoVTnFkwi2C2sMajixfyFiLeIZ25x2LUO0f86cuhnnKqEfAGhi6tdAC4DccUb4PZhQHdz2Uso/dPZkpay1ND9J+K4BpvV1yIyRj4CwnayUIjMGEaFlzTN/L/WjY67pIjsEk1nzCkJfz4LK9SamftI5rv/k2kRf7q3cMMkErSiGSzDPUn/LKlChjRRHHNxfXDtzNpePlkVVWywS/BSKz09+LuKFXhxme5XT4z4ZEt3XcOymDMDYBcyervarSWwbKNZEnUeYlVHDAZUBwh2ocZDFz+RCC2cyvZv6jp+CJZ/o22k+DESDD1tgNIHYI3MXmKM4fNklq2+OcTPtA1bXD3oHJXBfD6udHI3/JXTWfPJdroqzrKIl5Vaa3DVJqOCHrv89tUfCOCGcTHKMBE3SfXaKRcyC8dKMJMf3SuPzDTlaRLKU4uw9OyIemBE7iEEBKxv+5AuhGThhTc0nj2x2ad/8Uqo0f2HfMzWFQa5xLU5ERS2HoWYEhxvjVH4pkJ9gOpNTik1vdvrSdQdJK4Zx5xS6R7M5IwKVlrHzxxtl8gAteX+yQAEsnAAAA" 
+                alt="Embedded Image">
+           <h2>
+                <span style="font-size: 48px;">
+                <span style="color: red;">Q</span><span style="color: black;">flas</span>
+                </span>
+           </h2>
+        </div>
+
+        <div class="user-section">
+            <div class="user-info">
+                <span style="color: red; font-size: 3em;">{{ username[0] }}</span><span style="color: black;">{{ username[1:] }}</span>
+                <img src="{{ avatar_url }}" alt="Decoded Image">
+            </div>
+
+            <form action="/lobby" method="get">
+                <button class="manage-button" type="submit" name="lobby">Lobby</button>
+            </form>
+
+            <form action="/logout" method="get">
+                <button class="manage-button" type="submit" name="logout">Logout</button>
+            </form>
+        </div>
+    </div>
+        {% if message %}
+             <div class="message">{{ message }}</div>
+         {% endif %}
+
+    <div class="main-content">
+
+            <div class="section-box" style="text-align: center; display: flex; justify-content: center; gap: 10px;">
+                <form action="/dowloand_sk" method="get">
+                    <button class="manage-button" type="submit">Download private key</button>
+                </form>
+                <form action="/delete_sk_from_db" method="get" onsubmit="return confirmDeletion()">
+                    <button class="manage-button" type="submit">Download private key and delete from Qflas</button>           
+
+                </form>
+            </div>
+
+
+        <div class="section-box">
+            <h3>Upload secret key</h3>
+           
+        <form action="/upload_sk" method="post" enctype="multipart/form-data">
+            <div class="form-field">
+                <label for="file">File name: sk_do-not-delete.txt</label>
+                <input type="file" id="file" name="file" required>
+            </div>
+            <button type="submit" name="action" value="to_browser" class="manage-button">Save to browser</button>
+            <button type="submit" name="action" value="to_qflas" class="manage-button">Save back to Qflas</button>
+        </form>
+
+        
+        <div class="section-box">
+            <h3>Edit Personal Information</h3>
+
+                
+               
+            <div class="form-row">
+                <form action="/update_qusername" method="post">
+                <label for="newusername">New username</label>
+                <div class="form-field">
+                    <input type="text" id="newusername" name="newusername" placeholder="new username">
+                    <button class="manage-button" type="submit">Save new username</button>
+                </div>
+                </form>
+            </div>
+
+
+            <div class="form-row">
+                <form action="/update_qpassword" method="post">
+                <label for="newUsername">New password</label>
+                <div class="form-field">
+                    <input type="text" id="newqpassword" name="newqpassword" placeholder="new password">
+                    <button class="manage-button" type="submit">Save new password</button>
+                </div>
+                </form>
+            </div>
+
+            <div class="form-row">
+                <form action="/update_qavatar" method="post"  enctype="multipart/form-data">
+                <label for="NewProfile">New Profile Image</label>
+                <div class="form-field">
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <button class="manage-button" type="submit">Save new profile</button>
+                </div>
+                </form>
+            </div>
+
+            <div class="section-box" style="text-align: center; display: flex; justify-content: center; gap: 50px;">
+                            <form action="/delete_qflasAccount" method="post" onsubmit="return confirmAccountDeletion()">
+                    <button class="manage-button" type="submit">Delete Qflas account</button>           
+
+                </form>
+                </div>
+
+            </div>
+
+    </div>
+
+    <footer class="footer">
+        <p>Powered by <strong>YourCompanyName</strong> — A modern platform for smart communication.</p>
+    </footer>
+</body>
+</html>

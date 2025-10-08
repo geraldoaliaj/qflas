@@ -1,0 +1,20 @@
+rabbitmqctl add_vhost messages_vhost
+rabbitmqctl add_vhost users_vhost
+
+rabbitmqctl set_permissions -p messages_vhost myapp ".*" ".*" ".*"
+rabbitmqctl set_permissions -p users_vhost myapp ".*" ".*" ".*"
+
+#Create the rabbitmq
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+
+# enter container
+docker exec -it rabbitmq_new bash
+
+# inside container
+rabbitmqctl add_vhost messages_vhost
+rabbitmqctl add_vhost users_vhost
+
+rabbitmqctl set_permissions -p messages_vhost guest ".*" ".*" ".*"
+rabbitmqctl set_permissions -p users_vhost guest ".*" ".*" ".*"
+
+Test-NetConnection -ComputerName host.docker.internal -Port 5672

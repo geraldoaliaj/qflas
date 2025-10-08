@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ qchatroom_name }}</title>
+  <style>
+html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', Arial, sans-serif;
+    background-color: #f0f2f5;
+}
+
+/* Main content wrapper */
+.main-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    padding-bottom: 70px; /* space for footer */
+}
+
+/* Header */
+.header {
+    height: 20%;
+    background-color: #ffffff;
+    color: #d63031;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.header .site-info {
+    display: flex;
+    align-items: center;
+}
+
+.header .site-info img {
+    height: 60px;
+    margin-right: 15px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.header .user-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.header .user-info {
+    display: flex;
+    align-items: center;
+}
+
+.header .user-info img {
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    margin-left: 10px;
+    border: 2px solid #090b94;
+}
+
+.manage-button {
+    background: linear-gradient(135deg, #090b94, #6c5ce7);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.manage-button:hover {
+    background: linear-gradient(135deg, #6c5ce7, #a30000);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Left panel - Online users */
+/* Users Container (grid layout) */
+#users-container {
+    padding: 20px;
+    max-width: 80px;
+    max-height: 800px; 
+    margin: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Individual User Card */
+.user-card {
+    background-color: white;
+    border-left: 4px solid #0066cc;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    padding: 15px;
+    width: 110px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+/* Hover Effect */
+.user-card:hover {
+    background-color: #e6f2ff;
+    transform: translateY(-3px);
+}
+
+.user-card img {
+    width: 40px;              
+    height: 40px;             
+    border-radius: 50%;       
+    border: 2px solid #0066cc;
+    object-fit: cover;        
+    display: block;           
+    margin: 0 auto 10px;      
+}
+
+/* User Name */
+.user-card h3 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    color: #003366;
+}
+
+
+.chat-section {
+  flex: 1;                        /* take remaining height */
+  display: flex;
+  flex-direction: column;          /* messages on top, input at bottom */
+  background-color: #f7f8fa;
+  border-radius: 8px;
+  margin: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  max-height: calc(100vh - 20px); /* full screen minus margin */
+}
+
+/* Messages container scrolls if content exceeds height */
+#messages-container {
+  display: flex;
+  flex-direction: column;   /* stack messages vertically */
+  gap: 10px;                /* spacing between bubbles */
+  padding: 10px;
+  overflow-y: auto;
+  max-height: 400px;        /* scroll if too many messages */
+  scroll-behavior: smooth;  /* smooth scrolling to bottom */
+  
+}
+
+.message {
+  align-self: flex-start;   /* default: left aligned */
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  background: #e6f0ff;
+  border-radius: 999px;     /* ellipse/pill shape */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  max-width: 70%;           /* keep bubbles narrower than full width */
+  word-wrap: break-word;    /* wrap long words inside bubble */
+}
+
+.message .qname {
+  font-weight: bold;
+  color: #090b94;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.message .qmessage {
+  color: #333;
+}
+/* Input bar stays at bottom */
+.chat-input {
+  display: flex;
+  border-top: 1px solid #ddd;
+  padding: 12px 15px;
+  background: #fff;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* Input styling */
+.chat-input input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.chat-input input:focus {
+  border-color: #6c5ce7;
+  box-shadow: 0 0 6px rgba(108,92,231,0.3);
+}
+
+.chat-input button {
+  margin-left: 10px;
+  background: linear-gradient(135deg, #6c5ce7, #090b94);
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.chat-input button:hover {
+  background: linear-gradient(135deg, #a30000, #6c5ce7);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+
+/* Footer */
+.footer {
+    background-color: #ffffff;
+    padding: 14px 25px;
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    border-top: 1px solid #e0e0e0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    line-height: 0px;
+    height: 4%;
+}
+
+.footer strong {
+    color: #6c5ce7;
+}
+
+.chatroom-name {
+    padding: 6px 12px;               /* slightly bigger padding */
+    border: 1px solid #d1d5db;       
+    border-radius: 8px;               
+    background-color: #f9fafb;      
+    font-weight: 700;                 /* bolder text */
+    font-size: 1.25rem;
+    color: #111827;                   
+    font-size: 2rem;                  /* much bigger text */
+    display: inline-block;            
+    margin: 3px;                /* space from top and bottom */
+    text-align: center;               
+}
+
+/* Center the element horizontally */
+.chatroom-name-container {
+    display: flex;
+    justify-content: center;
+}
+
+/* Make the first letter red */
+.chatroom-name:first-letter {
+    color: red;
+    font-size: 2.2rem;               /* slightly larger first letter */
+}
+
+</style>
+  <script>
+
+var globaQRoom_uuid = "";
+var visit_result = "";
+
+/* Auto scroll to the bottom of the messagins*/
+function scrollToBottom(force = false) {
+  const container = document.getElementById("messages-container");
+
+  // how far from bottom the user is
+  const isNearBottom =
+    container.scrollHeight - container.scrollTop - container.clientHeight < 50;
+
+         
+        // First-time visit (runs once) 
+        if (!visit_result ) {
+            visit_result = 'true';
+            container.scrollTop = container.scrollHeight;
+        }
+        result = 'true';
+    // This always runs
+    if (force || isNearBottom) {
+         visit_result = 'true';
+        container.scrollTop = container.scrollHeight;
+    }
+}
+
+async function sendMessage(e) {
+  e.preventDefault();
+  const input = document.getElementById("newqmessage");
+
+  await fetch("/messaging_broker", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: "newqmessage=" + encodeURIComponent(input.value)
+  });
+
+  input.value = "";
+  return false;
+}
+
+async function sendToOpenAI(e) {
+    e.preventDefault();
+    const input = document.getElementById("newqmessage");
+
+     const formData = new URLSearchParams();
+    formData.append("question", input.value);
+      
+        const response = await fetch("/open_AI", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData
+    })
+    const data = await response.json();
+    input.value = data.answer;
+    return false;
+}
+
+async function cleanInput(){
+     const input = document.getElementById("newqmessage");
+     input.value = "";
+}
+
+function fetchUsers(users) {
+    const container = document.getElementById("users-container");
+    container.innerHTML = "";
+
+    users.forEach(user => {
+
+        const div = document.createElement("div");
+        div.className = "user-card"; // matches your CSS
+
+        // Avatar
+        const avatar = document.createElement("img");
+        avatar.src = user.avatarUrl;
+        avatar.alt="Decoded Image"
+
+        // Name
+        const name = document.createElement("h3");
+        name.textContent = user.name;
+        //name.dataset.uuid = user.uuid;
+
+        div.appendChild(avatar);
+        div.appendChild(name);
+        container.appendChild(div);
+    });
+}
+
+
+    function fetchQMessages(qmessages) {
+      const container = document.getElementById("messages-container");
+      container.innerHTML = "";
+
+      qmessages.forEach(message => {
+        const div = document.createElement("div");
+        div.className = "message";
+
+        const qnickname = document.createElement("div");
+        qnickname.className = "qname";
+        qnickname.textContent = message.quser_nickname;
+
+        const qmessage = document.createElement("div");
+        qmessage.className = "qmessage";
+        qmessage.textContent = message.qmessage;
+
+        div.appendChild(qnickname);
+        div.appendChild(qmessage);
+        container.appendChild(div); 
+      });
+      scrollToBottom();
+    }
+
+function connectOlineWebSocket() {
+        const qchatroom_uuid = "{{ qchatroom_uuid }}";
+        globaQRoom_uuid = "{{ qchatroom_uuid }}";
+
+        const wsUrl = `ws://${location.host}/ws_oline_qusers?&qchatroom_uuid=${encodeURIComponent(qchatroom_uuid)}`;
+        const socket = new WebSocket(wsUrl);
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                fetchUsers(data.users);
+            };
+
+            socket.onclose = function() {
+                setTimeout(connectWebSocket, 1000);
+            };
+        }  
+        
+function connecQMessageWebSocket() {
+        const qchatroom_uuid = "{{ qchatroom_uuid }}";
+
+        const wsUrl = `ws://${location.host}/ws_messaging_broker?&qchatroom_uuid=${encodeURIComponent(qchatroom_uuid)}`;
+        const socket = new WebSocket(wsUrl);
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                console.log(data.qmessages);
+                fetchQMessages(data.qmessages);
+            };
+
+            socket.onclose = function() {
+                setTimeout(connectWebSocket, 1000);
+            };
+        } 
+
+function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) {
+                return parts.pop().split(';').shift();
+            }
+            return null;
+        }
+
+
+        window.onload = async function () {
+
+                var qchatroom_uuid = "{{ qchatroom_uuid }}";
+                var key = "visit_" + qchatroom_uuid;
+                visit_result = window[key];    
+             
+
+                const accessToken = getCookie('access_token'); 
+                if (!accessToken) {
+                window.location.href = '/';
+                }
+                else { 
+                        
+                        connectOlineWebSocket();
+                        connecQMessageWebSocket();
+                }                    
+        }
+
+history.pushState({ page: 1 }, "", location.href);
+
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+        // Page restored from bfcache
+        console.log("User navigated back to this page");
+        // Make a request to your FastAPI endpoint
+       fetch("http://localhost:8000/test", { method: "POST" })
+            .then(res => res.text())
+            .then(html => {
+               document.getElementById("users-container").innerHTML = html;
+    });
+    }
+});
+    </script>
+
+</head>
+<body>
+    <div class="header">
+        <div class="site-info">
+           <img 
+                src="data:image/webp;base64,UklGRrYFAABXRUJQVlA4IKoFAAAQGgCdASoyADIAPmEmjkWkIiEY92xABgS2AFnZfZ/6S9WX7tvmcq/QB7z7WH+j/m/uA/Ku8A8wH7G/tj7TPqA9AD+mf4r0gPYR/ZX2FvLG/dX4Of7d/ov2w9oP/6Xj79V8LetBH9sIfZX9pwn7X3+R3k7JvEhpAscXoK513pT/xe4T+snWN9I0gfA10sBmJ7v4lGiKnXI+3MXf4GZ3idqgBjWhzdgXzE102k5aG/6HHFA65pnpeKBVpg9WckQbtUEZ66FntUNOU8tFrB39p+MhK/wRPVb+mgJgAP7+lDPKdE16TlTnzdD0mt/67WNA6qP8aQh7Si/NnrGqWUhu8j65uSY/coHVo8g/GVdoy/TpJ1vEnYeqGelyyhHPttJ+H+PX1nKA/ktc/IeBfft8l88vrjPICE/5X6sdJeBgWonVJMwTuTUWOQrOHYXCjaLszoRGEDvhj8hu480lNoX+7ej6ZErMpdLq6hoqdc8yfAM89xM+87PBnUhmWrWCg7adHuS9En5kdj52iT3mM/PoTzLgsi02LdyIqXG+sUqt3WQmBecMVeNkg1KYdwIxCSL3B0txm8aRp1SRAUYiwmn9qFAl2Sbe1dKCmihKpjrbPgpzeR3/FzX/pOjwkN95TNa3N6GGOgBrT1pN8mJ5IQTY1fEuv6lbQUusQ6cBjaZ/YzYAKstkBlARkI5oFe2hriVEbHEIgkOu+qXf27u0zt4peelIlc8/FiXaUhqn9t8PTReMLlfq4PjfyLyFJMjJLN29lyft1Bsj2+GyC0pXBiAWHspkUmTYgDS/clr1OpfnqztStSnqDA38F84j4r+J3chlLd8+giiX4aDbBoI9wsxExuqeKdit14tXqAXL4/jnQKjf3hRcSFmaenrh6aecgLRjfd3hknOxe9kB70yHvQsYV4VbLQCK5szpn4G35EmUbdO4c5KQso+B9SJATLsnMOehXvCCL+Xeyan6lYBhx/YmjnfKpoAe/6mjp1ZcMfK8eCYdf3pfT8vzlfNdW2tw63ZKjnIDRpIPm/DO7SF0e7ZUs+vWrRhXA9s6dpT+fQ1/DplL15uv/0lZpQXilf9XZCcYKgoks7f35I3N3sD/CwpHx+SXn0/EI/4IeSjXsuKuPCYvCb3PuJF8kz+ERyxPnNHmBLpR55hzw7UwQncdxq8liD/T7uWbUadEmakMsZlObS7JIyd/6/iP6DF5cv4NQF+PYBo/svJndYjs+M2Ftv3QrbH9VEkCAvzCTINbuuWXErdHy74Cqnr8Xq09Z7lCPHYugNM4oPZv9tsvOyJoboi2dkoFYW4HwIRrRPeTt+u7t8vu+yOfZ57bcPJQMWbMekINUSJSwAeEL/o2B0xO2fM8OhAW0AoVTnFkwi2C2sMajixfyFiLeIZ25x2LUO0f86cuhnnKqEfAGhi6tdAC4DccUb4PZhQHdz2Uso/dPZkpay1ND9J+K4BpvV1yIyRj4CwnayUIjMGEaFlzTN/L/WjY67pIjsEk1nzCkJfz4LK9SamftI5rv/k2kRf7q3cMMkErSiGSzDPUn/LKlChjRRHHNxfXDtzNpePlkVVWywS/BSKz09+LuKFXhxme5XT4z4ZEt3XcOymDMDYBcyervarSWwbKNZEnUeYlVHDAZUBwh2ocZDFz+RCC2cyvZv6jp+CJZ/o22k+DESDD1tgNIHYI3MXmKM4fNklq2+OcTPtA1bXD3oHJXBfD6udHI3/JXTWfPJdroqzrKIl5Vaa3DVJqOCHrv89tUfCOCGcTHKMBE3SfXaKRcyC8dKMJMf3SuPzDTlaRLKU4uw9OyIemBE7iEEBKxv+5AuhGThhTc0nj2x2ad/8Uqo0f2HfMzWFQa5xLU5ERS2HoWYEhxvjVH4pkJ9gOpNTik1vdvrSdQdJK4Zx5xS6R7M5IwKVlrHzxxtl8gAteX+yQAEsnAAAA" 
+                alt="Embedded Image">
+
+           <h2>
+                <span style="font-size: 48px;">
+                <span style="color: red;">Q</span><span style="color: black;">flas</span>
+                </span>
+        </h2>
+        </div>
+        
+        <div class="user-section">
+            <div class="user-info">
+                        <span style="color: red; font-size: 3em;">{{ username[0] }}</span><span style="color: black;">{{ username[1:] }}</span>
+                <img src="{{ avatar_url }}" alt="Decoded Image">
+            </div>
+
+           <form action="/lobby" method="get">
+            <button class="manage-button" type="submit" name="lobby"> Lobby </button>
+        </form>
+
+        <form action="/logout" method="get">
+            <button class="manage-button" type="submit" name="logout"> Logout </button>
+            </form>
+        </div>
+                {% if qchatroom_name %}
+             <div class="chatroom-name-container">
+                <div class="chatroom-name">{{ qchatroom_name }}</div>
+            </div>
+    {% endif %}
+    </div>
+
+ <div class="main-content">
+    <!-- Online users -->
+    <div id="users-container">
+        <!-- User cards will be appended here -->
+    </div>
+
+    <!-- Chat messages -->
+    <div class="chat-section">
+        <div id="messages-container"></div>
+        
+   
+
+    <form onsubmit="return sendMessage(event)">
+    <div class="chat-input" style="display: flex; align-items: center; gap: 5px;">
+        <input type="text" id="newqmessage" name="newqmessage" placeholder="Type your message..." required style="flex: 1;">
+        
+        <!-- Normal Send button -->
+        <button type="submit" onclick="sendMessage(event)">Send</button>
+
+        <!-- Ask OpenAI button -->
+        <button type="button" onclick="sendToOpenAI(event)">Ask-AI</button>
+
+        <!-- Ask OpenAI button -->
+        <button type="button" onclick="cleanInput()">Clean</button>
+    </div>
+    </form>
+
+    </div>
+
+
+  <footer class="footer">
+    <p>Powered by <strong>YourCompanyName</strong> — A modern platform for smart communication.</p>
+  </footer>
+</body>
+</html>
