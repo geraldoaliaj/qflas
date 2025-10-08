@@ -1,11 +1,11 @@
 from openai import OpenAI
 import asyncio
-
+import os
     
 
 
 client = OpenAI(
-  #api_key=''
+       openai.api_key = os.getenv("OPENAI_API_KEY")
 )
 
 
